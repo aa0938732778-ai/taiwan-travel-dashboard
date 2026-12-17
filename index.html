@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>島嶼漫遊 Taiwan Wander｜台灣特色景點 × 智慧行程規劃儀表板</title>
+<meta name="description" content="用儀表板交叉分析探索台灣特色景點：依地區、主題、預算、季節與熱門度篩選，線上規劃逐日行程、估算時間與費用，並產生可分享的行程連結。">
+<meta name="keywords" content="台灣旅遊,特色景點,行程規劃,台北101,九份,日月潭,阿里山,太魯閣,墾丁,澎湖">
+<meta property="og:type" content="website">
+<meta property="og:title" content="島嶼漫遊 Taiwan Wander｜台灣特色景點 × 智慧行程規劃">
+<meta property="og:description" content="交叉分析台灣景點資料，線上排好逐日行程，一鍵分享給旅伴。">
+<meta property="og:image" content="https://commons.wikimedia.org/wiki/Special:FilePath/1%20taipei%20sunrise%20panorama%20dxr%20edit%20pangen%20141215%201.jpg?width=1600">
+<meta property="og:locale" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%230e7c7b'/%3E%3Ctext x='50' y='66' font-size='52' text-anchor='middle' fill='white'%3E%E5%8F%B0%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="topbar">
+  <a class="brand" href="#/explore" aria-label="島嶼漫遊首頁">
+    <span class="brand-mark" aria-hidden="true">台</span>
+    <span><strong>島嶼漫遊</strong><small>TAIWAN WANDER</small></span>
+  </a>
+  <nav class="mainnav" aria-label="主要導覽">
+    <a href="#/explore" data-nav="explore">探索儀表板</a>
+    <a href="#/plan" data-nav="plan">我的行程 <span id="planCount" class="badge" hidden>0</span></a>
+    <a href="#/routes" data-nav="routes">精選路線</a>
+    <a href="#/admin" data-nav="admin" id="adminNav">後台管理</a>
+  </nav>
+  <div class="top-actions">
+    <span id="sessionChip" class="session-chip" hidden></span>
+    <button id="loginBtn" class="btn btn-ghost" type="button">管理員登入</button>
+    <button id="logoutBtn" class="btn btn-ghost" type="button" hidden>登出</button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ============ EXPLORE / MARKETING + DASHBOARD ============ -->
+  <section id="view-explore" class="view">
+    <div class="hero">
+      <img src="https://commons.wikimedia.org/wiki/Special:FilePath/1%20taipei%20sunrise%20panorama%20dxr%20edit%20pangen%20141215%201.jpg?width=1600" alt="台北城市天際線與台北101黃昏景色" fetchpriority="high">
+      <div class="hero-overlay">
+        <p class="eyebrow">TAIWAN · 特色景點 × 資料儀表板</p>
+        <h1>一座島，<br>排出一百種旅行。</h1>
+        <p class="hero-sub">從九份山城燈火到澎湖雙心石滬——用交叉分析挑景點，線上排好逐日行程，
+        即時估算時間、距離與預算，再把連結分享給旅伴。</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="#dashboard">開始探索景點</a>
+          <a class="btn btn-light btn-lg" href="#/routes">看精選路線</a>
+        </div>
+        <ul class="hero-stats" aria-label="網站重點數據">
+          <li><strong id="heroSpotCount">16</strong><span>特色景點</span></li>
+          <li><strong>5</strong><span>大旅遊區域</span></li>
+          <li><strong>6</strong><span>主題分類</span></li>
+          <li><strong>即時</strong><span>交叉篩選分析</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="wrap" id="dashboard">
+      <div class="section-head">
+        <div>
+          <h2>景點探索儀表板</h2>
+          <p>所有篩選器、圖表、卡片與資料表即時連動——點圖表也能反向篩選，交叉找出最適合你的景點組合。</p>
+        </div>
+        <button id="resetFilters" class="btn btn-ghost" type="button">清除全部篩選</button>
+      </div>
+
+      <form class="filters panel" id="filterForm" aria-label="景點篩選器">
+        <label class="f-search">關鍵字搜尋
+          <input type="search" id="fSearch" placeholder="例如：瀑布、海岸、台南…" autocomplete="off">
+        </label>
+        <label>地區
+          <select id="fRegion"><option value="">全部地區</option></select>
+        </label>
+        <label>主題分類
+          <select id="fCategory"><option value="">全部主題</option></select>
+        </label>
+        <label>適合季節
+          <select id="fSeason"><option value="">全部季節</option>
+            <option>春</option><option>夏</option><option>秋</option><option>冬</option></select>
+        </label>
+        <label>停留時間
+          <select id="fDuration"><option value="">不限</option>
+            <option value="short">2 小時內</option><option value="half">半日（2–4 小時）</option>
+            <option value="full">一日（4 小時以上）</option></select>
+        </label>
+        <label>每人預算上限 <output id="fBudgetOut">NT$ 3,000</output>
+          <input type="range" id="fBudget" min="200" max="3000" step="100" value="3000">
+        </label>
+        <label>熱門度至少 <output id="fPopOut">0</output>
+          <input type="range" id="fPop" min="0" max="100" step="5" value="0">
+        </label>
+        <label>排序
+          <select id="fSort">
+            <option value="pop">熱門度高→低</option><option value="rating">評分高→低</option>
+            <option value="budgetAsc">預算低→高</option><option value="budgetDesc">預算高→低</option>
+            <option value="hours">停留時間短→長</option>
+          </select>
+        </label>
+      </form>
+
+      <div class="kpi-row" id="kpiRow" aria-live="polite"></div>
+
+      <div class="chart-grid">
+        <section class="panel chart-panel">
+          <h3>地區 × 主題交叉矩陣</h3>
+          <p class="hint">格子數字＝景點數，顏色越深越多；點格子同時篩選地區與主題。</p>
+          <div id="heatmap" class="heatmap" role="group" aria-label="地區與主題交叉熱力圖"></div>
+        </section>
+        <section class="panel chart-panel">
+          <h3>預算 × 評分分布</h3>
+          <p class="hint">每個點是一個景點（大小＝熱門度）；點選圓點查看並可加入行程。</p>
+          <div id="scatter"></div>
+          <p id="scatterInfo" class="scatter-info" aria-live="polite">尚未選取景點</p>
+        </section>
+        <section class="panel chart-panel">
+          <h3>各區平均熱門度</h3>
+          <p class="hint">點長條篩選該地區。</p>
+          <div id="regionBars"></div>
+        </section>
+        <section class="panel chart-panel">
+          <h3>季節適合度</h3>
+          <p class="hint">符合目前篩選的景點中，各季節適合的數量；點長條篩選季節。</p>
+          <div id="seasonBars"></div>
+        </section>
+      </div>
+
+      <div class="section-head">
+        <h2 id="resultTitle">景點結果</h2>
+        <div class="view-toggle" role="group" aria-label="結果顯示方式">
+          <button type="button" id="showCards" class="btn btn-sm btn-primary">卡片</button>
+          <button type="button" id="showTable" class="btn btn-sm btn-ghost">資料表</button>
+        </div>
+      </div>
+      <div id="spotGrid" class="spot-grid"></div>
+      <div id="spotTableWrap" class="panel table-wrap" hidden></div>
+      <p id="emptyResult" class="empty" hidden>沒有符合條件的景點，試著放寬預算或清除部分篩選。</p>
+    </div>
+  </section>
+
+  <!-- ============ ROUTES ============ -->
+  <section id="view-routes" class="view" hidden>
+    <div class="wrap">
+      <div class="section-head"><div>
+        <h2>精選主題路線</h2>
+        <p>編輯精選的一鍵套用路線，套用後可在「我的行程」自由增刪與重排。</p>
+      </div></div>
+      <div id="routeGrid" class="route-grid"></div>
+    </div>
+  </section>
+
+  <!-- ============ ITINERARY BUILDER ============ -->
+  <section id="view-plan" class="view" hidden>
+    <div class="wrap">
+      <div class="section-head"><div>
+        <h2>行程規劃工作台</h2>
+        <p>行程直接顯示在網頁上：逐日時間軸、距離與費用即時估算，並可產生分享連結讓旅伴打開就看到同一份行程。</p>
+      </div></div>
+
+      <div class="plan-layout">
+        <aside class="panel plan-controls" aria-label="行程設定">
+          <label>行程名稱
+            <input type="text" id="planTitle" maxlength="40" placeholder="例如：北台灣三日小旅行">
+          </label>
+          <label>旅行天數
+            <select id="planDays">
+              <option value="1">1 天</option><option value="2">2 天</option>
+              <option value="3" selected>3 天</option><option value="4">4 天</option>
+              <option value="5">5 天</option><option value="7">7 天</option>
+            </select>
+          </label>
+          <label>出發日期（選填）
+            <input type="date" id="planDate">
+          </label>
+          <label>同行人數
+            <input type="number" id="planPeople" min="1" max="30" value="2">
+          </label>
+          <div class="plan-actions">
+            <button type="button" id="shareBtn" class="btn btn-primary">產生分享連結</button>
+            <button type="button" id="savePlanBtn" class="btn btn-ghost">儲存行程</button>
+            <button type="button" id="printBtn" class="btn btn-ghost">列印 / 存 PDF</button>
+            <button type="button" id="clearPlanBtn" class="btn btn-danger-ghost">清空</button>
+          </div>
+          <label id="shareBox" hidden>分享連結（打開即顯示此行程）
+            <span class="share-row">
+              <input type="text" id="shareUrl" readonly aria-label="行程分享連結">
+              <button type="button" id="copyShareBtn" class="btn btn-sm btn-primary">複製</button>
+            </span>
+          </label>
+          <h3 class="subhead">已儲存行程</h3>
+          <ul id="savedPlans" class="saved-list"></ul>
+          <h3 class="subhead">快速加入景點</h3>
+          <label>選擇景點
+            <select id="quickAdd"></select>
+          </label>
+          <button type="button" id="quickAddBtn" class="btn btn-ghost">＋ 加入行程</button>
+          <p class="hint">也可以回到<a href="#/explore">探索儀表板</a>，在景點卡片按「加入行程」。</p>
+        </aside>
+
+        <div class="plan-main">
+          <div class="kpi-row" id="planKpis" aria-live="polite"></div>
+          <div id="itineraryDays"></div>
+          <p id="planEmpty" class="empty">行程還是空的——先到探索儀表板加入幾個景點，或套用一條精選路線。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LOGIN ============ -->
+  <section id="view-login" class="view" hidden>
+    <div class="wrap narrow">
+      <form class="panel login-card" id="loginForm">
+        <h2>後台管理登入</h2>
+        <p class="hint">示範環境：帳號 <code>admin</code>、密碼 <code>taiwan2026</code>。
+        本站部署於 GitHub Pages 靜態主機，登入與用戶資料僅儲存在你的瀏覽器（localStorage）示範，
+        不是安全的真實後端，請勿輸入真實密碼。</p>
+        <label>帳號
+          <input type="text" id="loginUser" autocomplete="username" required>
+        </label>
+        <label>密碼
+          <input type="password" id="loginPass" autocomplete="current-password" required>
+        </label>
+        <p id="loginError" class="error" role="alert" hidden></p>
+        <button class="btn btn-primary btn-lg" type="submit">登入後台</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ ADMIN ============ -->
+  <section id="view-admin" class="view" hidden>
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>後台管理儀表板</h2>
+          <p>用戶、行程與景點資料交叉分析。示範資料僅存於本瀏覽器 localStorage，非真實後端。</p>
+        </div>
+        <div class="admin-head-actions">
+          <button type="button" id="resetDemoBtn" class="btn btn-ghost">重置示範資料</button>
+          <button type="button" id="adminLogoutBtn" class="btn btn-danger-ghost">登出</button>
+        </div>
+      </div>
+
+      <div class="kpi-row" id="adminKpis"></div>
+
+      <div class="chart-grid">
+        <section class="panel chart-panel">
+          <h3>用戶地區分布</h3><p class="hint">點長條篩選下方用戶表。</p>
+          <div id="adminRegionBars"></div>
+        </section>
+        <section class="panel chart-panel">
+          <h3>用戶興趣主題</h3><p class="hint">點長條篩選下方用戶表。</p>
+          <div id="adminInterestBars"></div>
+        </section>
+        <section class="panel chart-panel">
+          <h3>行程規劃狀態</h3><p class="hint">點長條篩選下方用戶表。</p>
+          <div id="adminStatusBars"></div>
+        </section>
+        <section class="panel chart-panel">
+          <h3>熱門景點（用戶行程採用次數）</h3>
+          <div id="adminSpotBars"></div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="section-head">
+          <h3>用戶資料管理</h3>
+          <button type="button" id="addUserBtn" class="btn btn-primary btn-sm">＋ 新增用戶</button>
+        </div>
+        <form class="filters filters-inline" id="userFilterForm" aria-label="用戶篩選">
+          <label>搜尋姓名 / Email<input type="search" id="uSearch" placeholder="關鍵字…"></label>
+          <label>地區<select id="uRegion"><option value="">全部</option></select></label>
+          <label>興趣<select id="uInterest"><option value="">全部</option></select></label>
+          <label>規劃狀態<select id="uStatus"><option value="">全部</option>
+            <option>規劃中</option><option>已完成</option><option>未開始</option></select></label>
+          <label>帳號狀態<select id="uEnabled"><option value="">全部</option>
+            <option value="1">啟用</option><option value="0">停用</option></select></label>
+          <label>角色<select id="uRole"><option value="">全部</option>
+            <option value="member">會員</option><option value="editor">編輯</option>
+            <option value="admin">管理員</option></select></label>
+          <label>排序<select id="uSort">
+            <option value="joinedDesc">加入日期 新→舊</option><option value="joinedAsc">加入日期 舊→新</option>
+            <option value="tripsDesc">行程數 多→少</option><option value="name">姓名</option></select></label>
+        </form>
+        <p class="hint" id="userCount" aria-live="polite"></p>
+        <div class="table-wrap" id="userTableWrap"></div>
+      </section>
+
+      <div class="admin-two">
+        <section class="panel">
+          <h3>景點管理</h3>
+          <p class="hint">可切換精選 / 上架狀態，編輯預算、評分與熱門度；變更即時反映到前台儀表板。</p>
+          <div class="table-wrap" id="adminSpotTableWrap"></div>
+        </section>
+        <section class="panel">
+          <h3>近期活動</h3>
+          <ul id="activityList" class="activity-list"></ul>
+        </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div>
+      <strong>島嶼漫遊 Taiwan Wander</strong>
+      <p>台灣特色景點行銷 × 行程規劃儀表板。景點照片為真實攝影，來源與授權見
+      <a href="SOURCES.md">SOURCES.md</a>；預算與時間為行前估計，實際以現場公告為準。</p>
+    </div>
+    <div>
+      <strong>快速連結</strong>
+      <p><a href="#/explore">探索儀表板</a> · <a href="#/plan">我的行程</a> ·
+      <a href="#/routes">精選路線</a> · <a href="#/admin">後台管理</a></p>
+    </div>
+    <div>
+      <strong>示範說明</strong>
+      <p>本站為 GitHub Pages 靜態網站：行程、登入與後台用戶資料皆儲存在瀏覽器 localStorage，
+      非真實後端，勿輸入真實個資或密碼。</p>
+    </div>
+  </div>
+</footer>
+
+<!-- User edit modal -->
+<div id="userModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+  <form class="panel modal-card" id="userForm">
+    <h3 id="userModalTitle">新增用戶</h3>
+    <input type="hidden" id="ufId">
+    <label>姓名<input type="text" id="ufName" required maxlength="30"></label>
+    <label>Email<input type="email" id="ufEmail" required maxlength="60"></label>
+    <label>所在地區<select id="ufRegion"></select></label>
+    <label>興趣主題<select id="ufInterest"></select></label>
+    <label>規劃狀態<select id="ufStatus"><option>規劃中</option><option>已完成</option><option>未開始</option></select></label>
+    <label>角色<select id="ufRole"><option value="member">會員</option>
+      <option value="editor">編輯</option><option value="admin">管理員</option></select></label>
+    <label class="check"><input type="checkbox" id="ufEnabled" checked> 啟用帳號</label>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="userCancelBtn">取消</button>
+      <button type="submit" class="btn btn-primary">儲存</button>
+    </div>
+  </form>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
